@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { Request, Response } from "express";
 import { globalErrorHandler, notFound } from "./middleware/error.middleware";
 import { authRoute } from "./modules/auth/auth.route";
+import { bookingRoute } from "./modules/booking/booking.route";
 import { eventRoute } from "./modules/event/event.route";
 
 const app = express();
@@ -18,8 +19,7 @@ app.get("/", (_req: Request, res: Response) => {
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
-
-// TODO (later parts): Mount remaining /api/v1 routers above notFound and globalErrorHandler
+app.use("/api/v1/bookings", bookingRoute);
 
 app.use(notFound);
 app.use(globalErrorHandler);

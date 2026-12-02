@@ -52,3 +52,7 @@ export interface ICreateEventInput {
 }
 
 export type IUpdateEventInput = Partial<ICreateEventInput>;
+
+export interface IUpdateEventDbFields extends IUpdateEventInput {
+  available_seats?: number;
+}

@@ -1,9 +1,24 @@
+import { Pool, PoolClient } from "pg";
 import { pool } from "../../config/db";
 import {
   ICreateEventInput,
   IEvent,
   IEventWithOrganizerRow,
+  IUpdateEventDbFields,
 } from "./event.interface";
+
+type QueryExecutor = Pool | PoolClient;
+
+const UPDATABLE_COLUMNS = [
+  "title",
+  "description",
+  "category",
+  "date",
+  "location",
+  "total_seats",
+  "price",
+  "available_seats",
+] as const;
 
 const createEvent = async (
   data: ICreateEventInput,
@@ -83,8 +98,90 @@ const findEventWithOrganizer = async (
   return result.rows[0];
 };
 
+const findEventByIdForUpdate = async (
+  id: number,
+  executor: QueryExecutor = pool
+): Promise<IEvent | undefined> => {
+  const result = await executor.query<IEvent>(
+    `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
+    [id]
+  );
+
+  return result.rows[0];
+};
+
+const sumConfirmedTickets = async (
+  eventId: number,
+  executor: QueryExecutor = pool
+): Promise<number> => {
+  const result = await executor.query<{ total_sold: number }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0)::int AS total_sold
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+    [eventId]
+  );
+
+  return result.rows[0].total_sold;
+};
+
+const countConfirmedBookings = async (
+  eventId: number,
+  executor: QueryExecutor = pool
+): Promise<number> => {
+  const result = await executor.query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+    [eventId]
+  );
+
+  return result.rows[0].count;
+};
+
+const updateEvent = async (
+  id: number,
+  fields: IUpdateEventDbFields,
+  executor: QueryExecutor = pool
+): Promise<IEvent> => {
+  const setClauses: string[] = [];
+  const values: unknown[] = [];
+
+  for (const column of UPDATABLE_COLUMNS) {
+    const value = fields[column];
+    if (value !== undefined) {
+      values.push(value);
+      setClauses.push(`${column} = $${values.length}`);
+    }
+  }
+
+  setClauses.push("updated_at = NOW()");
+  values.push(id);
+
+  const result = await executor.query<IEvent>(
+    `UPDATE events
+     SET ${setClauses.join(", ")}
+     WHERE id = $${values.length}
+     RETURNING *`,
+    values
+  );
+
+  return result.rows[0];
+};
+
+const deleteEvent = async (
+  id: number,
+  executor: QueryExecutor = pool
+): Promise<void> => {
+  await executor.query(`DELETE FROM events WHERE id = $1`, [id]);
+};
+
 export const eventRepository = {
   createEvent,
   findAllEvents,
   findEventWithOrganizer,
+  findEventByIdForUpdate,
+  sumConfirmedTickets,
+  countConfirmedBookings,
+  updateEvent,
+  deleteEvent,
 };

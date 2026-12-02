@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { sendResponse } from "../../utils/sendResponse";
-import { ICreateEventInput } from "./event.interface";
+import { ICreateEventInput, IUpdateEventInput } from "./event.interface";
 import { eventService } from "./event.service";
 
 const createEvent = async (req: Request, res: Response): Promise<void> => {
@@ -40,8 +40,36 @@ const getSingleEvent = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
+const updateEvent = async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params.id);
+  const result = await eventService.updateEvent(
+    id,
+    req.body as IUpdateEventInput,
+    req.user!
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Event updated successfully",
+    data: result,
+  });
+};
+
+const deleteEvent = async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params.id);
+  await eventService.deleteEvent(id, req.user!);
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Event deleted successfully",
+    data: null,
+  });
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
+  updateEvent,
+  deleteEvent,
 };

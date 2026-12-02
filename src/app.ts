@@ -1,5 +1,6 @@
 import cors from "cors";
 import express, { Request, Response } from "express";
+import { globalErrorHandler, notFound } from "./middleware/error.middleware";
 
 const app = express();
 
@@ -13,8 +14,9 @@ app.get("/", (_req: Request, res: Response) => {
   });
 });
 
-// TODO (later parts): Mount /api/v1 routes here
+// TODO (later parts): Mount /api/v1 routers above notFound and globalErrorHandler
 
-// TODO (later parts): Mount centralized error-handling middleware here
+app.use(notFound);
+app.use(globalErrorHandler);
 
 export default app;

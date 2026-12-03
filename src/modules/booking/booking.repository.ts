@@ -45,7 +45,12 @@ const createBooking = async (
     [event_id, attendee_id, tickets_booked, unit_price]
   );
 
-  return result.rows[0];
+  const booking = result.rows[0];
+  if (!booking) {
+    throw new Error("Failed to create booking");
+  }
+
+  return booking;
 };
 
 const findUserBookings = async (

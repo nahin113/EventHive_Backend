@@ -44,12 +44,15 @@ const loginUser = async (payload: ILoginPayload): Promise<ILoginResponse> => {
     throw new AppError(401, "Invalid email or password");
   }
 
+  const expiresIn = config.jwt_expires_in as Exclude<
+    SignOptions["expiresIn"],
+    undefined
+  >;
+
   const token = jwt.sign(
     { id: user.id, role: user.role },
     config.jwt_secret,
-    {
-      expiresIn: config.jwt_expires_in as SignOptions["expiresIn"],
-    }
+    { expiresIn }
   );
 
   return {

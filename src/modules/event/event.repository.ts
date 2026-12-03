@@ -43,7 +43,12 @@ const createEvent = async (
     ]
   );
 
-  return result.rows[0];
+  const event = result.rows[0];
+  if (!event) {
+    throw new Error("Failed to create event");
+  }
+
+  return event;
 };
 
 const findAllEvents = async (search?: string): Promise<IEvent[]> => {
@@ -121,7 +126,7 @@ const sumConfirmedTickets = async (
     [eventId]
   );
 
-  return result.rows[0].total_sold;
+  return result.rows[0]?.total_sold ?? 0;
 };
 
 const countConfirmedBookings = async (
@@ -135,7 +140,7 @@ const countConfirmedBookings = async (
     [eventId]
   );
 
-  return result.rows[0].count;
+  return result.rows[0]?.count ?? 0;
 };
 
 const updateEvent = async (
@@ -165,7 +170,12 @@ const updateEvent = async (
     values
   );
 
-  return result.rows[0];
+  const updatedEvent = result.rows[0];
+  if (!updatedEvent) {
+    throw new Error("Failed to update event");
+  }
+
+  return updatedEvent;
 };
 
 const deleteEvent = async (

@@ -25,7 +25,12 @@ const createUser = async ({
     [name, email, password, role]
   );
 
-  return result.rows[0];
+  const user = result.rows[0];
+  if (!user) {
+    throw new Error("Failed to create user");
+  }
+
+  return user;
 };
 
 export const authRepository = {

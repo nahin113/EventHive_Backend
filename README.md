@@ -2,7 +2,8 @@
 
 A scalable, modular REST API backend for managing community events, ticket reservations with seat-count inventory, and role-based event organization.
 
-- **Live URL:** https://YOUR-LIVE-URL
+- **Live URL:** https://event-hive-neon.vercel.app/
+- **Interview Video:** https://drive.google.com/file/d/15I1QZNMlvdIY5CXNxwvQ9arYUYs1XLLp/view?usp=drive_link | 
 
 ---
 
